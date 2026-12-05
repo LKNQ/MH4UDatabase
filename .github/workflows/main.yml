@@ -21,6 +21,21 @@ jobs:
           gem install cocoapods
           pod install || true
 
+      - name: Remove duplicate resource files
+        run: |
+          # Xcode copies all bundle resources into one flat folder.
+          # These files exist in both icons_armor and icons_monster_info,
+          # causing "Multiple commands produce" errors.
+          rm -fv \
+            MH4UDatabase/icons_armor/Note.aqua.png \
+            MH4UDatabase/icons_armor/Note.blue.png \
+            MH4UDatabase/icons_armor/Note.green.png \
+            MH4UDatabase/icons_armor/Note.orange.png \
+            MH4UDatabase/icons_armor/Note.purple.png \
+            MH4UDatabase/icons_armor/Note.red.png \
+            MH4UDatabase/icons_armor/Note.white.png \
+            MH4UDatabase/icons_armor/Note.yellow.png
+
       - name: List Xcode schemes
         run: |
           xcodebuild -workspace MH4UDatabase.xcworkspace -list
