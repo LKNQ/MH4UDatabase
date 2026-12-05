@@ -1,0 +1,46 @@
+name: Build MH4U Database
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+
+      - name: Install CocoaPods
+        run: |
+          gem install cocoapods
+          pod install || true
+
+      - name: List Xcode projects
+        run: |
+          ls -la
+          find . -name "*.xcworkspace" -o -name "*.xcodeproj"
+
+      - name: Build unsigned IPA
+        run: |
+          xcodebuild -workspace *.xcworkspace \
+            -scheme "MH4U Database" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            archive -archivePath build/MH4U.xcarchive
+
+          mkdir -p build/ipa
+          cp -R "build/MH4U.xcarchive/Products/Applications/." build/ipa/Payload/
+          cd build/ipa
+          zip -r ../MH4U-unsigned.ipa Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: mh4u-database-ipa
+          path: build/MH4U-unsigned.ipa
