@@ -19,7 +19,7 @@ jobs:
       - name: Install CocoaPods and Xcodeproj
         run: |
           gem install cocoapods xcodeproj
-          pod install || true
+          pod install
 
       - name: Remove duplicate resources from Xcode project
         run: |
