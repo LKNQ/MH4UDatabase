@@ -16,25 +16,40 @@ jobs:
         with:
           ruby-version: '3.2'
 
-      - name: Install CocoaPods
+      - name: Install CocoaPods and Xcodeproj
         run: |
-          gem install cocoapods
+          gem install cocoapods xcodeproj
           pod install || true
 
-      - name: Remove duplicate resource files
+      - name: Remove duplicate resources from Xcode project
         run: |
-          # Xcode copies all bundle resources into one flat folder.
-          # These files exist in both icons_armor and icons_monster_info,
-          # causing "Multiple commands produce" errors.
-          rm -fv \
-            MH4UDatabase/icons_armor/Note.aqua.png \
-            MH4UDatabase/icons_armor/Note.blue.png \
-            MH4UDatabase/icons_armor/Note.green.png \
-            MH4UDatabase/icons_armor/Note.orange.png \
-            MH4UDatabase/icons_armor/Note.purple.png \
-            MH4UDatabase/icons_armor/Note.red.png \
-            MH4UDatabase/icons_armor/Note.white.png \
-            MH4UDatabase/icons_armor/Note.yellow.png
+          ruby <<'RUBY'
+          require 'xcodeproj'
+
+          project_path = 'MH4UDatabase.xcodeproj'
+          project = Xcodeproj::Project.open(project_path)
+
+          project.targets.each do |target|
+            next unless target.respond_to?(:resources_build_phase)
+
+            target.resources_build_phase.files.dup.each do |build_file|
+              file_ref = build_file.file_ref
+              next unless file_ref
+
+              path = file_ref.real_path.to_s
+              if path.include?('/icons_armor/Note.')
+                puts "Removing duplicate resource: #{path}"
+                build_file.remove_from_project
+              end
+            end
+          end
+
+          project.save
+          RUBY
+
+      - name: Delete duplicate files from disk
+        run: |
+          rm -fv MH4UDatabase/icons_armor/Note.*.png
 
       - name: List Xcode schemes
         run: |
