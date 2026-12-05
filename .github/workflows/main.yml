@@ -28,7 +28,7 @@ jobs:
       - name: Build unsigned IPA
         run: |
           xcodebuild -workspace *.xcworkspace \
-            -scheme "MH4U Database" \
+            -scheme "MH4UDatabase" \
             -configuration Release \
             -sdk iphoneos \
             -destination "generic/platform=iOS" \
